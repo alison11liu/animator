@@ -1,0 +1,335 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+.error-popup {
+  position: absolute;
+  left: 50%;
+  bottom: 92px;
+  z-index: 20;
+  max-width: min(560px, calc(100% - 48px));
+  padding: 11px 16px;
+  transform: translateX(-50%);
+  border: 1px solid #ff7b8c;
+  border-radius: 6px;
+  background: #451f32;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 45%);
+  color: #ffe4e8;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+.controls {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 14px;
+  border: 1px solid #3a3a5e;
+  border-radius: 8px;
+  background: rgb(15 15 30 / 92%);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 35%);
+  backdrop-filter: blur(8px);
+}
+
+.playback-buttons { display: flex; gap: 6px; }
+.playback-btn {
+  min-width: 38px;
+  min-height: 34px;
+  padding: 5px 9px;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+}
+
+.control-field {
+  flex: 1;
+  min-width: 120px;
+  display: grid;
+  gap: 4px;
+  color: #b8a888;
+  font-size: 12px;
+}
+
+.control-field span { display: flex; justify-content: space-between; gap: 8px; }
+.control-field output { color: #e8d8b0; font-family: ui-monospace, monospace; }
+.control-field input { width: 100%; accent-color: #8a8aca; cursor: pointer; }
+
+.drawing-library {
+  display: flex;
+  align-items: end;
+  gap: 6px;
+}
+
+.library-label {
+  display: grid;
+  gap: 4px;
+  color: #b8a888;
+  font-size: 12px;
+}
+
+.library-label select {
+  min-width: 150px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #1a1a3e;
+  color: #e8d8b0;
+}
+
+@media (max-width: 760px) {
+  .controls { flex-wrap: wrap; gap: 10px; }
+  .playback-buttons { width: 100%; }
+  .drawing-library { flex: 1 1 100%; }
+  .library-label { flex: 1; }
+  .library-label select { width: 100%; }
+  .error-popup { bottom: 146px; }
+}
+
+
+.canvas { cursor: crosshair; }
+.canvas.erasing { cursor: pointer; }
+
+
+.clear-btn {
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* The extra Clear board and Erase controls make the bar wider, so let the
+   sliders move to a second row when there isn't room for everything. */
+.controls { flex-wrap: wrap; row-gap: 10px; }
+.control-field { min-width: 110px; }
+
+/* ── Paint palette ───────────────────────────────────────────────────────── */
+
+/* The paintbrush sits just above the right end of the control bar; the
+   swatches are stacked behind it and fan out along a quarter circle (each
+   swatch's --x and --y) when the palette opens. */
+.palette {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 12px);
+  width: 48px;
+  height: 48px;
+}
+
+.palette-toggle {
+  position: relative;
+  z-index: 2;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 50%;
+  box-shadow: 0 4px 16px rgb(0 0 0 / 40%);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.palette-toggle img { width: 30px; height: 30px; display: block; }
+.palette.open .palette-toggle { background: #3a3a6a; transform: rotate(-20deg); }
+
+.swatch {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 40%);
+  border-radius: 50%;
+  cursor: pointer;
+  opacity: 0;
+  transform: translate(0, 0) scale(0.3);
+  transition:
+    transform 0.28s cubic-bezier(0.2, 0.8, 0.3, 1.25),
+    opacity 0.2s ease,
+    box-shadow 0.15s ease;
+  transition-delay: calc(var(--i) * 25ms);
+}
+.palette.open .swatch {
+  opacity: 1;
+  transform: translate(var(--x), var(--y)) scale(1);
+}
+/* Hovered and selected swatches grow in place. The growth is part of the
+   same transform as the fan-out offset (scaling after translating), so it
+   doesn't push the swatch off the arc, and it isn't staggered like the fan. */
+.palette.open .swatch:hover {
+  transform: translate(var(--x), var(--y)) scale(1.12);
+  transition-delay: 0s;
+}
+.palette.open .swatch.selected {
+  transform: translate(var(--x), var(--y)) scale(1.22);
+  transition-delay: 0s;
+}
+/* The chosen colour gets a white ring and a glow in its own colour. */
+.swatch.selected {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px #0f0f1e, 0 0 0 4px #fff, 0 0 14px currentColor;
+}
+.swatch:disabled { pointer-events: none; }
